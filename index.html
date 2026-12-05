@@ -3,155 +3,113 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amoria ❤️</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;padding:25px 16px;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#fff0f5,#f9d9e8,#fff);
- color:#63364d;display:flex;justify-content:center;align-items:center
-}
-.card{
- width:100%;max-width:420px;background:#ffffffdf;
- padding:30px 22px;border-radius:25px;
- box-shadow:0 10px 35px #b75b8520;text-align:center
-}
-h1{font-size:38px;color:#d65b91;margin:5px}
-.subtitle{color:#a66b86;margin-bottom:25px}
-input{
- width:100%;padding:15px;margin:8px 0;
- border:1px solid #edc5d8;border-radius:12px;
- font-size:16px;outline:none
-}
-button{
- width:100%;padding:15px;margin-top:12px;
- border:0;border-radius:12px;background:#df6b9c;
- color:white;font-size:16px;font-weight:bold
-}
-button.secondary{background:#f5dce8;color:#9b426b}
-button:disabled{opacity:.6}
-#message{margin-top:16px;font-size:14px;line-height:1.5}
+body{margin:0;padding:20px 15px;min-height:100vh;background:linear-gradient(140deg,#fff0f6,#f6d5e5);font-family:Arial;color:#713c58;display:grid;place-items:center}
+.card{width:100%;max-width:430px;background:#ffffffed;padding:25px 20px;border-radius:25px;text-align:center;box-shadow:0 8px 30px #a54d7320}
+h1{font-size:38px;color:#d85e96;margin:5px}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #edc5d8;border-radius:12px;font-size:16px}
+button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:12px;background:#df6b9c;color:white;font-size:16px;font-weight:bold}
+.secondary{background:#f5dce8;color:#98466b}
 .hidden{display:none}
-.heart{font-size:45px;margin:10px}
+#message{font-size:14px;overflow-wrap:anywhere;margin:12px 0}
+.code{font-size:30px;letter-spacing:6px;color:#d34f88;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="card">
- <div class="heart">❤️</div>
- <h1>Amoria</h1>
- <div class="subtitle">Your story, your world.</div>
+<div style="font-size:42px">❤️</div>
+<h1>Amoria</h1>
+<p>Your story, your world.</p>
 
- <div id="auth">
-  <h2>Добро пожаловать</h2>
-  <input id="email" type="email" placeholder="Твоя электронная почта">
-  <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
-  <button id="register">Создать аккаунт</button>
-  <button id="login" class="secondary">Войти</button>
-  <div id="message"></div>
- </div>
+<section id="auth">
+<h3>Вход и регистрация</h3>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="register()">Создать аккаунт</button>
+<button class="secondary" onclick="login()">Войти</button>
+</section>
 
- <div id="account" class="hidden">
-  <h2>Ты в Amoria! 💗</h2>
-  <p id="userEmail"></p>
-  <p>Регистрация работает. Следующий этап — ваша общая комната.</p>
-  <button id="logout" class="secondary">Выйти</button>
- </div>
+<section id="game" class="hidden">
+<h3>Наша комната 💗</h3>
+<button onclick="createRoom()">Создать комнату</button>
+<p>Или введи код приглашения:</p>
+<input id="roomCode" placeholder="Код комнаты">
+<button class="secondary" onclick="joinRoom()">Присоединиться</button>
+<div id="roomInfo"></div>
+<button class="secondary" onclick="logout()">Выйти</button>
+</section>
+<div id="message"></div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://uxvzzpntucudvaqmpppx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_AF1JsS3w7to9esTkcFKHWw_jzz_KktH";
-
-const client = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+const db=window.supabase.createClient(
+"https://uxvzzpntucudvaqmpppx.supabase.co",
+"sb_publishable_AF1JsS3w7to9esTkcFKHWw_jzz_KktH"
 );
 
-const auth = document.getElementById("auth");
-const account = document.getElementById("account");
-const message = document.getElementById("message");
+const msg=t=>document.getElementById("message").textContent=t;
 
-function showMessage(text){
- message.textContent = text;
-}
-
-function showAccount(user){
- auth.classList.add("hidden");
- account.classList.remove("hidden");
- document.getElementById("userEmail").textContent =
-  user.email || "";
+function showGame(){
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
 }
 
 async function register(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
-
- if(!email || password.length < 6){
-  showMessage("Введи почту и пароль минимум из 6 символов.");
-  return;
- }
-
- showMessage("Создаём аккаунт...");
-
- const {data,error} = await client.auth.signUp({
-  email:email,
-  password:password
- });
-
- if(error){
-  showMessage(error.message);
-  return;
- }
-
- if(data.session){
-  showAccount(data.user);
- }else{
-  showMessage("Аккаунт создан! Проверь почту и подтверди регистрацию, затем войди.");
- }
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+msg("Создаём аккаунт...");
+const {data,error}=await db.auth.signUp({email,password});
+if(error)return msg(error.message);
+if(data.session)showGame();
+else msg("Проверь почту, подтверди регистрацию и войди.");
 }
 
 async function login(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+msg("Входим...");
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)return msg(error.message);
+showGame();
+}
 
- if(!email || !password){
-  showMessage("Введи почту и пароль.");
-  return;
- }
+async function createRoom(){
+msg("Создаём комнату...");
+const {data,error}=await db.rpc("create_amoria_room");
+if(error)return msg(error.message);
+showCode(data);
+}
 
- showMessage("Выполняется вход...");
+async function joinRoom(){
+const code=document.getElementById("roomCode").value.trim();
+if(!code)return msg("Введи код приглашения.");
+msg("Подключаемся...");
+const {data,error}=await db.rpc("join_amoria_room",{input_code:code});
+if(error)return msg(error.message);
+showCode(data);
+}
 
- const {data,error} = await client.auth.signInWithPassword({
-  email:email,
-  password:password
- });
-
- if(error){
-  showMessage(error.message);
-  return;
- }
-
- showAccount(data.user);
+function showCode(code){
+document.getElementById("roomInfo").innerHTML=
+'<p>Ваша комната создана!</p><div class="code"></div><p>Отправь этот код Самии ❤️</p>';
+document.querySelector(".code").textContent=code;
 }
 
 async function logout(){
- await client.auth.signOut();
- account.classList.add("hidden");
- auth.classList.remove("hidden");
- showMessage("Ты вышел(ла) из аккаунта.");
+await db.auth.signOut();
+document.getElementById("game").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+msg("Ты вышел из аккаунта.");
 }
 
-document.getElementById("register").addEventListener("click",register);
-document.getElementById("login").addEventListener("click",login);
-document.getElementById("logout").addEventListener("click",logout);
-
-client.auth.getSession().then(({data})=>{
- if(data.session) showAccount(data.session.user);
+db.auth.getSession().then(({data})=>{
+if(data.session)showGame();
 });
 </script>
 </body>
 </html>
->
+
