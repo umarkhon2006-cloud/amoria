@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amoria ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0f5,#f9d9e8,#fff7fa);
+ color:#71364f;text-align:center;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+}
+main{
+ max-width:520px;width:100%;
+ background:#ffffffd9;padding:35px 24px;
+ border-radius:28px;
+ box-shadow:0 12px 45px #c77b9b35;
+}
+h1{font-size:54px;color:#d85c91;margin:10px}
+p{line-height:1.7}
+.heart{font-size:65px;animation:pulse 1.4s infinite}
+button{
+ border:0;border-radius:30px;padding:15px 25px;
+ background:#df70a0;color:white;font-size:16px;
+ cursor:pointer;margin-top:15px;
+}
+button:hover{background:#c94c83}
+input{
+ width:100%;padding:14px;margin-top:10px;
+ border:1px solid #efb6cf;border-radius:14px;
+ font-size:16px;
+}
+#game{display:none}
+@keyframes pulse{50%{transform:scale(1.15)}}
+</style>
+</head>
+<body>
+<main>
+ <div class="heart">💗</div>
+ <h1>Amoria</h1>
+ <p><b>Your story, your world.</b></p>
+ <p>Маленький мир, созданный только для нас двоих.</p>
+ <input id="name" placeholder="Как тебя зовут?">
+ <button onclick="start()">Войти в Amoria ❤️</button>
+ <section id="game">
+  <h2 id="welcome"></h2>
+  <p>Здесь начинается ваша история!</p>
+  <h3>💕 100 вопросов друг о друге</h3>
+  <p>Скоро здесь появится ваша первая совместная игра.</p>
+ </section>
+</main>
+<script>
+function start(){
+ const name=document.getElementById('name').value.trim();
+ if(!name){alert('Напиши своё имя ❤️');return}
+ document.getElementById('welcome').textContent='Добро пожаловать, '+name+'!';
+ document.getElementById('game').style.display='block';
+}
+</script>
+</body>
+</html>
