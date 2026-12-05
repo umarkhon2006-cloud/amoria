@@ -4,93 +4,154 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amoria — Our Little World</title>
+<title>Amoria ❤️</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;
+ margin:0;min-height:100vh;padding:25px 16px;
  font-family:Arial,sans-serif;
- color:#713b55;
- background:linear-gradient(135deg,#fff0f5,#f8d8e8,#fff8fb);
+ background:linear-gradient(145deg,#fff0f5,#f9d9e8,#fff);
+ color:#63364d;display:flex;justify-content:center;align-items:center
 }
-header{text-align:center;padding:35px 15px 15px}
-.logo{font-size:54px;color:#d85b91;font-weight:bold}
-.subtitle{letter-spacing:2px;color:#a46b83}
-main{max-width:900px;margin:auto;padding:20px}
 .card{
- background:#ffffffdf;border:1px solid #ffffff;
- border-radius:25px;padding:25px;margin:18px 0;
- box-shadow:0 10px 35px #b86d8c20;
+ width:100%;max-width:420px;background:#ffffffdf;
+ padding:30px 22px;border-radius:25px;
+ box-shadow:0 10px 35px #b75b8520;text-align:center
 }
-h2{color:#d45d91}
-.heart{font-size:55px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.tile{
- background:#fff0f6;border-radius:18px;
- padding:22px 12px;text-align:center;
+h1{font-size:38px;color:#d65b91;margin:5px}
+.subtitle{color:#a66b86;margin-bottom:25px}
+input{
+ width:100%;padding:15px;margin:8px 0;
+ border:1px solid #edc5d8;border-radius:12px;
+ font-size:16px;outline:none
 }
-.tile span{font-size:35px}
 button{
- border:0;border-radius:30px;padding:14px 22px;
- background:#d85b91;color:white;font-size:16px;
- cursor:pointer;
+ width:100%;padding:15px;margin-top:12px;
+ border:0;border-radius:12px;background:#df6b9c;
+ color:white;font-size:16px;font-weight:bold
 }
-input,textarea{
- width:100%;padding:14px;border:1px solid #edbfd2;
- border-radius:13px;font-size:16px;margin:8px 0;
-}
-#profile{display:none}
-footer{text-align:center;padding:30px;color:#a46b83}
-@media(max-width:550px){
- .grid{grid-template-columns:1fr}
- .logo{font-size:44px}
-}
+button.secondary{background:#f5dce8;color:#9b426b}
+button:disabled{opacity:.6}
+#message{margin-top:16px;font-size:14px;line-height:1.5}
+.hidden{display:none}
+.heart{font-size:45px;margin:10px}
 </style>
 </head>
 <body>
-<header>
- <div class="heart">💗</div>
- <div class="logo">Amoria</div>
- <div class="subtitle">YOUR STORY, YOUR WORLD</div>
-</header>
-<main>
- <section class="card" id="welcome">
-  <h2 style="text-align:center">Добро пожаловать в Amoria</h2>
-  <p style="text-align:center">
-   Маленькая вселенная, созданная для вас двоих.
-  </p>
-  <input id="player" placeholder="Введи своё имя">
-  <button style="width:100%" onclick="enter()">Войти в наш мир ❤️</button>
- </section>
- <section id="profile">
-  <div class="card" style="text-align:center">
-   <div class="heart">💕</div>
-   <h2 id="greeting"></h2>
-   <p>Здесь начинается ваша история.</p>
-  </div>
-  <h2>Наша игровая вселенная</h2>
-  <div class="grid">
-   <div class="tile"><span>💌</span><h3>100 вопросов</h3><p>Узнайте друг друга глубже</p></div>
-   <div class="tile"><span>🎲</span><h3>Мини-игры</h3><p>Играйте и соревнуйтесь</p></div>
-   <div class="tile"><span>💗</span><h3>Наши чувства</h3><p>Романтические задания</p></div>
-   <div class="tile"><span>🌙</span><h3>Секретные письма</h3><p>Послания друг другу</p></div>
-  </div>
-  <div class="card">
-   <h2>Маленькое послание</h2>
-   <textarea placeholder="Напиши что-нибудь приятное..."></textarea>
-   <button onclick="alert('Это пока демонстрация ❤️')">Отправить</button>
-  </div>
- </section>
-</main>
-<footer>Made with ❤️ for two · Amoria</footer>
+<div class="card">
+ <div class="heart">❤️</div>
+ <h1>Amoria</h1>
+ <div class="subtitle">Your story, your world.</div>
+
+ <div id="auth">
+  <h2>Добро пожаловать</h2>
+  <input id="email" type="email" placeholder="Твоя электронная почта">
+  <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
+  <button id="register">Создать аккаунт</button>
+  <button id="login" class="secondary">Войти</button>
+  <div id="message"></div>
+ </div>
+
+ <div id="account" class="hidden">
+  <h2>Ты в Amoria! 💗</h2>
+  <p id="userEmail"></p>
+  <p>Регистрация работает. Следующий этап — ваша общая комната.</p>
+  <button id="logout" class="secondary">Выйти</button>
+ </div>
+</div>
+
 <script>
-function enter(){
- const name=document.getElementById('player').value.trim();
- if(!name){alert('Сначала введи своё имя ❤️');return}
- document.getElementById('welcome').style.display='none';
- document.getElementById('profile').style.display='block';
- document.getElementById('greeting').textContent='Привет, '+name+'! ❤️';
+const SUPABASE_URL = "https://uxvzzpntucudvaqmpppx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AF1JsS3w7to9esTkcFKHWw_jzz_KktH";
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const auth = document.getElementById("auth");
+const account = document.getElementById("account");
+const message = document.getElementById("message");
+
+function showMessage(text){
+ message.textContent = text;
 }
+
+function showAccount(user){
+ auth.classList.add("hidden");
+ account.classList.remove("hidden");
+ document.getElementById("userEmail").textContent =
+  user.email || "";
+}
+
+async function register(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || password.length < 6){
+  showMessage("Введи почту и пароль минимум из 6 символов.");
+  return;
+ }
+
+ showMessage("Создаём аккаунт...");
+
+ const {data,error} = await client.auth.signUp({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ if(data.session){
+  showAccount(data.user);
+ }else{
+  showMessage("Аккаунт создан! Проверь почту и подтверди регистрацию, затем войди.");
+ }
+}
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || !password){
+  showMessage("Введи почту и пароль.");
+  return;
+ }
+
+ showMessage("Выполняется вход...");
+
+ const {data,error} = await client.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showAccount(data.user);
+}
+
+async function logout(){
+ await client.auth.signOut();
+ account.classList.add("hidden");
+ auth.classList.remove("hidden");
+ showMessage("Ты вышел(ла) из аккаунта.");
+}
+
+document.getElementById("register").addEventListener("click",register);
+document.getElementById("login").addEventListener("click",login);
+document.getElementById("logout").addEventListener("click",logout);
+
+client.auth.getSession().then(({data})=>{
+ if(data.session) showAccount(data.session.user);
+});
 </script>
 </body>
 </html>
+>
